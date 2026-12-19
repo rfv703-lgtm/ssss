@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ka" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>ხვიჩა & ანა — საქორწილო მოსაწვევი</title>
+
+    <!-- Google Fonts: დახვეწილი სერიფული და კალიგრაფიული შრიფტები -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Marck+Script&family=Noto+Sans+Georgian:wght@300;400;500;600&family=Noto+Serif+Georgian:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF8F5',
+                        champagne: '#F3EFEA',
+                        silk: '#EBE4DA',
+                        gold: '#B89B5E',
+                        goldBright: '#D4AF37',
+                        charcoal: '#24211E',
+                        taupe: '#7A7267',
+                        wax: '#8C2D2D'
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif Georgian"', '"Cormorant Garamond"', 'serif'],
+                        calligraphy: ['"Cormorant Garamond"', '"Noto Serif Georgian"', 'serif'],
+                        script: ['"Marck Script"', '"Cormorant Garamond"', 'cursive'],
+                        sans: ['"Noto Sans Georgian"', 'sans-serif'],
+                        numeral: ['"Cormorant Garamond"', '"Noto Serif Georgian"', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --ease-silk: cubic-bezier(0.77, 0, 0.175, 1);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            color: #24211E;
+            font-family: 'Noto Sans Georgian', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+        }
+
+        /* ტელეფონზეც და კომპიუტერზეც იდეალურად მომუშავე ფიქსირებული ფონი (iOS Safari fix) */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image: url('./abbbbbbb.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        /* ბამბის ქაღალდის მსუბუქი ფაქტურა */
+        .paper-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 90;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* მოფარფატე ყვავილის ფურცლების ფენა */
+        #petals-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* გახსნის კონვერტის ანიმაცია */
+        #envelope-overlay {
+            height: 100dvh;
+            transition: visibility 1.5s var(--ease-silk);
+        }
+        #envelope-overlay.opened {
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .curtain-top, .curtain-bottom {
+            transition: transform 1.4s var(--ease-silk);
+            will-change: transform;
+        }
+        #envelope-overlay.opened .curtain-top {
+            transform: translateY(-102%);
+        }
+        #envelope-overlay.opened .curtain-bottom {
+            transform: translateY(102%);
+        }
+        .wax-seal-wrapper {
+            transition: transform 0.75s var(--ease-out-expo), opacity 0.55s ease;
+        }
+        #envelope-overlay.opened .wax-seal-wrapper {
+            transform: scale(1.2);
+            opacity: 0;
+        }
+
+        .wax-seal-btn {
+            box-shadow:
+                0 18px 38px -10px rgba(36, 33, 30, 0.35),
+                0 6px 14px -4px rgba(140, 45, 45, 0.4),
+                inset 0 2px 6px rgba(255, 255, 255, 0.25),
+                inset 0 -4px 8px rgba(45, 10, 10, 0.45);
+            transition: transform 0.45s var(--ease-out-expo), box-shadow 0.45s ease;
+        }
+        .wax-seal-btn:hover {
+            transform: scale(1.05);
+        }
+        .wax-seal-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* სექციებს შორის გადასვლის ფარდა */
+        #silk-transition {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(250,248,245,0.92) 0%, rgba(243,239,234,0.92) 100%);
+            z-index: 80;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s var(--ease-silk);
+        }
+        #silk-transition.active {
+            opacity: 1;
+        }
+
+        /* მარცხნიდან და მარჯვნიდან შემოსვლა (ზევით და ქვევით სქროლისასაც) */
+        .slide-left,
+        .slide-right {
+            opacity: 0;
+            transition: opacity 0.85s var(--ease-out-expo), transform 0.85s var(--ease-out-expo);
+            will-change: transform, opacity;
+        }
+        .slide-left {
+            transform: translateX(-34px);
+        }
+        .slide-right {
+            transform: translateX(34px);
+        }
+        @media (min-width: 768px) {
+            .slide-left {
+                transform: translateX(-68px);
+            }
+            .slide-right {
+                transform: translateX(68px);
+            }
+        }
+        .slide-left.visible,
+        .slide-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* თითო-თითო ასოთი ჩაწერის (typewriter) სტილი */
+        .typewrite-line {
+            opacity: 0;
+            transform: translateX(-14px);
+            transition: opacity 0.4s var(--ease-out-expo), transform 0.4s var(--ease-out-expo);
+        }
+        .typewrite-line.typing-started {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .hairline-gold {
+            border-color: rgba(184, 155, 94, 0.38);
+        }
+        .hairline-gold-strong {
+            border-color: rgba(184, 155, 94, 0.65);
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .spinning {
+            animation: spinSlow 9s linear infinite;
+        }
+
+        /* დახვეწილი კალიგრაფიული / სასათაურო სტილი */
+        .calligraphic-couple {
+            font-family: 'Noto Serif Georgian', 'Cormorant Garamond', serif;
+            font-style: normal;
+            font-weight: 500;
+            font-size: clamp(2.35rem, 9.5vw, 6.2rem);
+            line-height: 1.22;
+            letter-spacing: 0.04em;
+            text-shadow:
+                0 2px 24px rgba(250, 248, 245, 0.98),
+                0 1px 3px rgba(36, 33, 30, 0.14);
+        }
+
+        .calligraphic-amp {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-weight: 400;
+            font-size: 1.15em;
+            color: #9C7C38;
+        }
+
+        .refined-heading {
+            font-family: 'Noto Serif Georgian', 'Cormorant Garamond', serif;
+            letter-spacing: 0.03em;
+            line-height: 1.25;
+        }
+
+        .readable-on-photo {
+            text-shadow:
+                0 1px 14px rgba(250, 248, 245, 0.96),
+                0 0 3px rgba(250, 248, 245, 0.92);
+        }
+
+        .editorial-img-wrap img {
+            transition: transform 1.2s var(--ease-out-expo);
+        }
+        .editorial-img-wrap:hover img {
+            transform: scale(1.04);
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF8F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(184, 155, 94, 0.45);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="selection:bg-gold/20 selection:text-charcoal">
+
+    <div class="paper-grain"></div>
+
+    <!-- მოფარფატე ყვავილის ფურცლები -->
+    <canvas id="petals-canvas"></canvas>
+
+    <div id="silk-transition" class="flex items-center justify-center">
+        <div class="text-gold/80 font-serif italic text-xl tracking-widest">ხ <span class="calligraphic-amp">&amp;</span> ა</div>
+    </div>
+
+    <!-- 1. გახსნის კონვერტი და ცვილის ბეჭედი -->
+    <div id="envelope-overlay" class="fixed inset-0 z-[100] flex flex-col justify-between overflow-hidden">
+        <div class="curtain-top relative w-full h-1/2 bg-ivory border-b hairline-gold-strong flex flex-col items-center justify-end pb-14 sm:pb-16 px-4 text-center shadow-[0_12px_40px_rgba(36,33,30,0.08)]">
+            <svg class="w-28 sm:w-40 h-9 sm:h-10 text-gold/60 mb-3 sm:mb-4" viewBox="0 0 180 40" fill="none">
+                <path d="M10 30C45 30 65 10 90 10C115 10 135 30 170 30" stroke="currentColor" stroke-width="0.9"/>
+                <path d="M90 10C87 18 82 22 76 23M90 10C93 18 98 22 104 23" stroke="currentColor" stroke-width="0.8"/>
+                <circle cx="90" cy="6" r="1.5" fill="currentColor"/>
+            </svg>
+            <p class="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-taupe font-sans mb-2 sm:mb-3">
+                პერსონალური მოსაწვევი
+            </p>
+            <h1 class="refined-heading text-3xl sm:text-5xl text-charcoal font-medium">
+                ხვიჩა <span class="calligraphic-amp mx-1">&amp;</span> ანა
+            </h1>
+        </div>
+
+        <div class="wax-seal-wrapper absolute inset-0 z-20 flex flex-col items-center justify-center pointer-events-none px-4">
+            <button id="open-invitation-btn" aria-label="მოსაწვევის გახსნა" class="wax-seal-btn pointer-events-auto group relative w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-[#9E3535] via-[#822525] to-[#5E1818] border-2 border-[#B89B5E]/60 flex items-center justify-center cursor-pointer focus:outline-none">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border border-[#D4AF37]/50 flex flex-col items-center justify-center p-2">
+                    <span class="refined-heading text-lg sm:text-2xl text-[#F5E6C8] tracking-widest drop-shadow-sm">
+                        ხ <span class="italic font-calligraphy text-[#E6D2AC]">&amp;</span> ა
+                    </span>
+                    <span class="w-5 sm:w-6 h-[1px] bg-[#D4AF37]/50 my-1"></span>
+                    <span class="font-numeral text-[9px] sm:text-[10px] tracking-[0.2em] text-[#E6D2AC] uppercase">
+                        XXIV.VIII
+                    </span>
+                </div>
+            </button>
+            <span class="mt-4 sm:mt-5 px-4 py-1.5 rounded-full bg-ivory/95 backdrop-blur-sm border hairline-gold text-[11px] sm:text-xs tracking-[0.18em] uppercase text-charcoal/85 shadow-sm animate-pulse text-center">
+                დააჭირეთ ბეჭედს გასახსნელად
+            </span>
+        </div>
+
+        <div class="curtain-bottom relative w-full h-1/2 bg-champagne border-t hairline-gold flex flex-col items-center justify-start pt-14 sm:pt-20 px-4 text-center">
+            <p class="font-numeral text-base sm:text-xl text-taupe tracking-[0.25em]">
+                24 . 08 . 2027
+            </p>
+            <p class="text-[11px] sm:text-xs text-taupe/85 tracking-[0.18em] uppercase mt-2">
+                რესტორნის სახელი • მისამართი
+            </p>
+        </div>
+    </div>
+
+    <!-- მცურავი ნავიგაცია -->
+    <header id="main-header" class="fixed top-0 inset-x-0 z-50 transition-all duration-700 opacity-0 -translate-y-4">
+        <div class="max-w-6xl mx-auto px-3 sm:px-8 pt-3 sm:pt-4">
+            <nav class="bg-ivory/90 backdrop-blur-md border hairline-gold rounded-full px-4 sm:px-8 py-2.5 sm:py-3 flex items-center justify-between shadow-[0_8px_30px_rgba(36,33,30,0.06)]">
+                <a href="#hero" data-nav class="refined-heading text-base sm:text-xl text-charcoal tracking-wider hover:text-gold transition-colors">
+                    ხ <span class="calligraphic-amp">&amp;</span> ა
+                </a>
+
+                <div class="hidden md:flex items-center space-x-8 text-xs tracking-[0.16em] uppercase text-charcoal/80">
+                    <a href="#story" data-nav class="hover:text-gold transition-colors py-1">ჩვენი ისტორია</a>
+                    <a href="#schedule" data-nav class="hover:text-gold transition-colors py-1">დღის განრიგი</a>
+                    <a href="#location" data-nav class="hover:text-gold transition-colors py-1">ლოკაცია</a>
+                    <a href="#gallery" data-nav class="hover:text-gold transition-colors py-1">ჩვენი მომენტები</a>
+                </div>
+
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button id="music-toggle" title="ფონური მუსიკა" class="w-10 h-10 rounded-full border hairline-gold bg-champagne/70 active:scale-95 flex items-center justify-center text-charcoal transition-all cursor-pointer">
+                        <svg id="music-icon-on" class="w-4 h-4 text-gold spinning hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <circle cx="12" cy="12" r="9"/>
+                            <circle cx="12" cy="12" r="2.5"/>
+                            <path d="M12 3v2M12 19v2"/>
+                        </svg>
+                        <svg id="music-icon-off" class="w-4 h-4 text-taupe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <path d="M9 18V5l12-2v13"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <circle cx="18" cy="16" r="3"/>
+                            <line x1="3" y1="3" x2="21" y2="21" stroke-width="1.5"/>
+                        </svg>
+                    </button>
+
+                    <button id="mobile-menu-btn" aria-label="მენიუ" class="md:hidden w-10 h-10 rounded-full border hairline-gold bg-champagne/50 active:scale-95 flex items-center justify-center text-charcoal">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <line x1="4" y1="8" x2="20" y2="8"/>
+                            <line x1="4" y1="16" x2="20" y2="16"/>
+                        </svg>
+                    </button>
+                </div>
+            </nav>
+
+            <div id="mobile-menu" class="hidden md:hidden mt-2 bg-ivory/95 backdrop-blur-lg border hairline-gold rounded-2xl p-4 shadow-xl text-center space-y-1">
+                <a href="#story" data-nav class="block py-3 text-xs tracking-[0.2em] uppercase text-charcoal active:text-gold">ჩვენი ისტორია</a>
+                <a href="#schedule" data-nav class="block py-3 text-xs tracking-[0.2em] uppercase text-charcoal active:text-gold border-t hairline-gold">დღის განრიგი</a>
+                <a href="#location" data-nav class="block py-3 text-xs tracking-[0.2em] uppercase text-charcoal active:text-gold border-t hairline-gold">ლოკაცია</a>
+                <a href="#gallery" data-nav class="block py-3 text-xs tracking-[0.2em] uppercase text-charcoal active:text-gold border-t hairline-gold">ჩვენი მომენტები</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- 2. მთავარი სექცია -->
+        <section id="hero" class="relative min-h-[100dvh] flex items-center justify-center pt-24 pb-16 px-4 sm:px-8 overflow-hidden">
+            <div class="relative z-10 max-w-5xl w-full py-6 sm:py-16 text-center">
+                <p class="typewrite-line text-[11px] sm:text-sm uppercase tracking-[0.28em] sm:tracking-[0.35em] text-[#7D632E] font-semibold mb-4 sm:mb-5 readable-on-photo" data-typewrite data-speed="34">
+                    გეპატიჟებით ჩვენს ქორწილში
+                </p>
+
+                <p class="typewrite-line refined-heading italic text-sm sm:text-xl text-[#2E2722] max-w-md sm:max-w-lg mx-auto leading-relaxed mb-5 sm:mb-7 px-2 readable-on-photo" data-typewrite data-speed="24">
+                    „ორი გზა, რომელიც ერთ სიყვარულად იქცა — გვსურს ეს განსაკუთრებული დღე თქვენთან ერთად გავიზიაროთ.“
+                </p>
+
+                <div class="slide-left my-4 sm:my-6 px-2">
+                    <div class="inline-block px-5 sm:px-9 py-2 sm:py-3 border-y border-[#9C7C38]/45 bg-ivory/35 backdrop-blur-[1px]">
+                        <h1 class="calligraphic-couple text-[#1B1612]">
+                            ხვიჩა <span class="calligraphic-amp mx-1 sm:mx-3">&amp;</span> ანა
+                        </h1>
+                    </div>
+                </div>
+
+                <div class="slide-right flex items-center justify-center gap-3 sm:gap-4 my-6 sm:my-8">
+                    <span class="h-[1px] w-10 sm:w-20 bg-[#9C7C38]/60"></span>
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#9C7C38]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+                        <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                    </svg>
+                    <span class="h-[1px] w-10 sm:w-20 bg-[#9C7C38]/60"></span>
+                </div>
+
+                <div class="space-y-1.5 sm:space-y-2 mb-8 sm:mb-10 readable-on-photo">
+                    <p class="typewrite-line refined-heading text-lg sm:text-2xl text-[#1B1612] font-semibold" data-typewrite data-speed="32">
+                        24 აგვისტო, 2027 • სამშაბათი
+                    </p>
+                    <p id="hero-venue-label" class="typewrite-line text-[11px] sm:text-sm uppercase tracking-[0.2em] sm:tracking-[0.25em] text-[#3B322B] font-medium" data-typewrite data-speed="30">
+                        რესტორნის სახელი • მისამართი
+                    </p>
+                </div>
+
+                <!-- უკუთვლის ტაიმერი -->
+                <div class="slide-right max-w-sm sm:max-w-md mx-auto grid grid-cols-4 gap-2 sm:gap-4 pt-5 sm:pt-6 border-t border-[#9C7C38]/45">
+                    <div class="py-2.5 px-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-champagne/80 backdrop-blur-xs border hairline-gold">
+                        <span id="cd-days" class="block font-numeral text-xl sm:text-4xl text-charcoal font-semibold">00</span>
+                        <span class="text-[9px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] text-taupe mt-0.5 block">დღე</span>
+                    </div>
+                    <div class="py-2.5 px-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-champagne/80 backdrop-blur-xs border hairline-gold">
+                        <span id="cd-hours" class="block font-numeral text-xl sm:text-4xl text-charcoal font-semibold">00</span>
+                        <span class="text-[9px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] text-taupe mt-0.5 block">საათი</span>
+                    </div>
+                    <div class="py-2.5 px-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-champagne/80 backdrop-blur-xs border hairline-gold">
+                        <span id="cd-minutes" class="block font-numeral text-xl sm:text-4xl text-charcoal font-semibold">00</span>
+                        <span class="text-[9px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] text-taupe mt-0.5 block">წუთი</span>
+                    </div>
+                    <div class="py-2.5 px-1.5 sm:p-3 rounded-xl sm:rounded-2xl bg-champagne/80 backdrop-blur-xs border hairline-gold">
+                        <span id="cd-seconds" class="block font-numeral text-xl sm:text-4xl text-[#8F6E2A] font-semibold">00</span>
+                        <span class="text-[9px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.18em] text-taupe mt-0.5 block">წამი</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ჩვენი ისტორია -->
+        <section id="story" class="py-16 sm:py-32 px-4 sm:px-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center max-w-xl mx-auto mb-12 sm:mb-20 readable-on-photo">
+                    <span class="typewrite-line text-xs uppercase tracking-[0.28em] text-[#8A6824] font-semibold block mb-2.5" data-typewrite data-speed="35">
+                        თავი პირველი
+                    </span>
+                    <h2 class="typewrite-line refined-heading text-3xl sm:text-5xl text-[#1B1612] font-semibold mb-3 sm:mb-4" data-typewrite data-speed="36">
+                        ჩვენი ისტორია
+                    </h2>
+                    <p class="typewrite-line text-sm sm:text-base text-[#2E2722] leading-relaxed" data-typewrite data-speed="22">
+                        ყველაფერი ერთი შემთხვევითი ღიმილით დაიწყო და დღეს ჩვენი ცხოვრების ყველაზე ლამაზ თავს ვწერთ.
+                    </p>
+                </div>
+
+                <div class="space-y-12 sm:space-y-24">
+                    <div class="slide-left grid md:grid-cols-12 gap-5 sm:gap-8 items-center readable-on-photo">
+                        <div class="md:col-span-5 text-center md:text-right order-2 md:order-1">
+                            <span class="inline-block px-3.5 py-1 rounded-full border hairline-gold bg-ivory/90 text-xs font-numeral tracking-[0.2em] text-[#8A6824] font-semibold mb-2.5">
+                                შემოდგომა, 2022
+                            </span>
+                            <h3 class="typewrite-line refined-heading text-xl sm:text-2xl text-[#1B1612] font-semibold mb-2" data-typewrite data-speed="32">
+                                პირველი შეხვედრა
+                            </h3>
+                            <p class="typewrite-line text-sm sm:text-base text-[#2E2722] leading-relaxed" data-typewrite data-speed="20">
+                                წვიმიანი ოქტომბრის საღამო სოლოლაკის პატარა კაფეში. ერთი ფინჯანი ყავა და საუბარი, რომელიც ოთხ საათს გაგრძელდა ისე, თითქოს მთელი ცხოვრება ვიცნობდით ერთმანეთს.
+                            </p>
+                        </div>
+                        <div class="md:col-span-2 flex justify-center order-1 md:order-2">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-ivory/95 border hairline-gold-strong flex items-center justify-center text-[#8A6824] shadow-sm">
+                                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+                                    <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+                                    <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+                                    <line x1="6" y1="2" x2="6" y2="4"/>
+                                    <line x1="10" y1="2" x2="10" y2="4"/>
+                                    <line x1="14" y1="2" x2="14" y2="4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="md:col-span-5 hidden md:block order-3">
+                            <div class="h-[1px] w-full bg-gradient-to-r from-[#9C7C38]/50 to-transparent"></div>
+                        </div>
+                    </div>
+
+                    <div class="slide-right grid md:grid-cols-12 gap-5 sm:gap-8 items-center readable-on-photo">
+                        <div class="md:col-span-5 hidden md:block">
+                            <div class="h-[1px] w-full bg-gradient-to-l from-[#9C7C38]/50 to-transparent"></div>
+                        </div>
+                        <div class="md:col-span-2 flex justify-center">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-ivory/95 border hairline-gold-strong flex items-center justify-center text-[#8A6824] shadow-sm">
+                                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="md:col-span-5 text-center md:text-left">
+                            <span class="inline-block px-3.5 py-1 rounded-full border hairline-gold bg-ivory/90 text-xs font-numeral tracking-[0.2em] text-[#8A6824] font-semibold mb-2.5">
+                                ზაფხული, 2024
+                            </span>
+                            <h3 class="typewrite-line refined-heading text-xl sm:text-2xl text-[#1B1612] font-semibold mb-2" data-typewrite data-speed="32">
+                                პირველი საერთო მოგზაურობა
+                            </h3>
+                            <p class="typewrite-line text-sm sm:text-base text-[#2E2722] leading-relaxed" data-typewrite data-speed="20">
+                                მზიანი ბორცვები, დაკარგული ბილიკები და ვარსკვლავებით მოჭედილი ცა — სწორედ მაშინ მივხვდით, რომ ნებისმიერი ადგილი სახლია, როცა ერთად ვართ.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="slide-left grid md:grid-cols-12 gap-5 sm:gap-8 items-center readable-on-photo">
+                        <div class="md:col-span-5 text-center md:text-right order-2 md:order-1">
+                            <span class="inline-block px-3.5 py-1 rounded-full border hairline-gold bg-ivory/90 text-xs font-numeral tracking-[0.2em] text-[#8A6824] font-semibold mb-2.5">
+                                შემოდგომა, 2026
+                            </span>
+                            <h3 class="typewrite-line refined-heading text-xl sm:text-2xl text-[#1B1612] font-semibold mb-2" data-typewrite data-speed="32">
+                                მთავარი კითხვა და „დიახ“
+                            </h3>
+                            <p class="typewrite-line text-sm sm:text-base text-[#2E2722] leading-relaxed" data-typewrite data-speed="20">
+                                მზის ჩასვლისას, მთების ფონზე, დრო თითქოს გაჩერდა. ერთი მუხლმოდრეკა, ემოციებით სავსე თვალები და პასუხი, რომელმაც სამუდამოდ გაგვაერთიანა.
+                            </p>
+                        </div>
+                        <div class="md:col-span-2 flex justify-center order-1 md:order-2">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-ivory/95 border hairline-gold-strong flex items-center justify-center text-[#8A6824] shadow-sm">
+                                <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+                                    <circle cx="9" cy="14" r="5"/>
+                                    <circle cx="15" cy="14" r="5"/>
+                                    <path d="M12 5l1.5 2L12 9l-1.5-2L12 5z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="md:col-span-5 hidden md:block order-3">
+                            <div class="h-[1px] w-full bg-gradient-to-r from-[#9C7C38]/50 to-transparent"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. დღის განრიგი -->
+        <section id="schedule" class="py-16 sm:py-32 px-4 sm:px-8">
+            <div class="max-w-3xl mx-auto">
+                <div class="text-center mb-14 sm:mb-20 readable-on-photo">
+                    <span class="typewrite-line text-xs sm:text-sm uppercase tracking-[0.28em] text-[#8A6824] font-bold block mb-2.5" data-typewrite data-speed="35">
+                        24 აგვისტო
+                    </span>
+                    <h2 class="typewrite-line refined-heading text-3xl sm:text-6xl text-[#171310] font-semibold mb-3 sm:mb-4" data-typewrite data-speed="36">
+                        დღის განრიგი
+                    </h2>
+                    <p class="typewrite-line text-sm sm:text-lg text-[#26201B] font-medium" data-typewrite data-speed="22">
+                        თითოეული წუთი სიყვარულით დავგეგმეთ, რათა ეს საღამო დაუვიწყარი იყოს.
+                    </p>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute left-5 sm:left-1/2 top-4 bottom-4 w-[1.5px] bg-[#9C7C38]/60 sm:-translate-x-1/2"></div>
+
+                    <div class="space-y-10 sm:space-y-18">
+                        <!-- 16:00 -->
+                        <div class="slide-left relative flex items-start sm:items-center sm:justify-between readable-on-photo">
+                            <div class="hidden sm:block w-5/12 text-right pr-10">
+                                <span class="font-numeral text-3xl sm:text-4xl text-[#8A6824] font-semibold">16:00</span>
+                                <h3 class="typewrite-line refined-heading text-2xl sm:text-3xl text-[#171310] font-semibold mt-1" data-typewrite data-speed="30">
+                                    სტუმრების შეკრება
+                                </h3>
+                                <p class="typewrite-line text-sm sm:text-base text-[#26201B] font-medium mt-2 leading-relaxed" data-typewrite data-speed="20">
+                                    მისასალმებელი შამპანური, მსუბუქი მუსიკა და შეხვედრა.
+                                </p>
+                            </div>
+                            <div class="relative z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-ivory/95 border hairline-gold-strong flex items-center justify-center text-[#8A6824] shrink-0 shadow-sm mt-1 sm:mt-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M8 22h8M12 15v7M7 3h10l-1 7a4 4 0 0 1-8 0L7 3Z"/>
+                                </svg>
+                            </div>
+                            <div class="pl-4 sm:pl-10 sm:w-5/12 sm:hidden">
+                                <span class="font-numeral text-2xl text-[#8A6824] font-semibold">16:00</span>
+                                <h3 class="typewrite-line refined-heading text-xl text-[#171310] font-semibold mt-0.5" data-typewrite data-speed="30">
+                                    სტუმრების შეკრება
+                                </h3>
+                                <p class="typewrite-line text-sm text-[#26201B] font-medium mt-1 leading-relaxed" data-typewrite data-speed="20">
+                                    მისასალმებელი შამპანური, მსუბუქი მუსიკა და შეხვედრა.
+                                </p>
+                            </div>
+                            <div class="hidden sm:block w-5/12 pl-10"></div>
+                        </div>
+
+                        <!-- 17:00 -->
+                        <div class="slide-right relative flex items-start sm:items-center sm:justify-between readable-on-photo">
+                            <div class="hidden sm:block w-5/12 pr-10"></div>
+                            <div class="relative z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-ivory/95 border hairline-gold-strong flex items-center justify-center text-[#8A6824] shrink-0 shadow-sm mt-1 sm:mt-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="9" cy="13" r="4.5"/>
+                                    <circle cx="15" cy="13" r="4.5"/>
+                                </svg>
+                            </div>
+                            <div class="pl-4 sm:pl-10 sm:w-5/12">
+                                <span class="font-numeral text-2xl sm:text-4xl text-[#8A6824] font-semibold">17:00</span>
+                                <h3 class="typewrite-line refined-heading text-xl sm:text-3xl text-[#171310] font-semibold mt-0.5" data-typewrite data-speed="30">
+                                    ცერემონია
+                                </h3>
+                                <p class="typewrite-line text-sm sm:text-base text-[#26201B] font-medium mt-1.5 leading-relaxed" data-typewrite data-speed="20">
+                                    საზეიმო წუთები და ბეჭდების გაცვლა.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 18:30 -->
+                        <div class="slide-left relative flex items-start sm:items-center sm:justify-between readable-on-photo">
+                            <div class="hidden sm:block w-5/12 text-right pr-10">
+                                <span class="font-numeral text-3xl sm:text-4xl text-[#8A6824] font-semibold">18:30</span>
+                                <h3 class="typewrite-line refined-heading text-2xl sm:text-3xl text-[#171310] font-semibold mt-1" data-typewrite data-speed="30">
+                                    სადღესასწაულო ვახშამი და მუსიკა
+                                </h3>
+                                <p class="typewrite-line text-sm sm:text-base text-[#26201B] font-medium mt-2 leading-relaxed" data-typewrite data-speed="20">
+                                    ვახშამი, ცოცხალი მუსიკა, სადღეგრძელოები და ცეკვა.
+                                </p>
+                            </div>
+                            <div class="relative z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-ivory/95 border hairline-gold-strong flex items-center justify-center text-[#8A6824] shrink-0 shadow-sm mt-1 sm:mt-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M9 18V5l12-2v13"/>
+                                    <circle cx="6" cy="18" r="3"/>
+                                    <circle cx="18" cy="16" r="3"/>
+                                </svg>
+                            </div>
+                            <div class="pl-4 sm:pl-10 sm:w-5/12 sm:hidden">
+                                <span class="font-numeral text-2xl text-[#8A6824] font-semibold">18:30</span>
+                                <h3 class="typewrite-line refined-heading text-xl text-[#171310] font-semibold mt-0.5" data-typewrite data-speed="30">
+                                    სადღესასწაულო ვახშამი და მუსიკა
+                                </h3>
+                                <p class="typewrite-line text-sm text-[#26201B] font-medium mt-1 leading-relaxed" data-typewrite data-speed="20">
+                                    ვახშამი, ცოცხალი მუსიკა, სადღეგრძელოები და ცეკვა.
+                                </p>
+                            </div>
+                            <div class="hidden sm:block w-5/12 pl-10"></div>
+                        </div>
+
+                        <!-- 22:30 -->
+                        <div class="slide-right relative flex items-start sm:items-center sm:justify-between readable-on-photo">
+                            <div class="hidden sm:block w-5/12 pr-10"></div>
+                            <div class="relative z-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-ivory/95 border hairline-gold-strong flex items-center justify-center text-[#8A6824] shrink-0 shadow-sm mt-1 sm:mt-0">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M12 3v3"/>
+                                    <path d="M5 12h14v8H5z"/>
+                                    <path d="M5 16h14"/>
+                                </svg>
+                            </div>
+                            <div class="pl-4 sm:pl-10 sm:w-5/12">
+                                <span class="font-numeral text-2xl sm:text-4xl text-[#8A6824] font-semibold">22:30</span>
+                                <h3 class="typewrite-line refined-heading text-xl sm:text-3xl text-[#171310] font-semibold mt-0.5" data-typewrite data-speed="30">
+                                    საქორწილო ტორტი და საღამოს დასასრული
+                                </h3>
+                                <p class="typewrite-line text-sm sm:text-base text-[#26201B] font-medium mt-1.5 leading-relaxed" data-typewrite data-speed="20">
+                                    ტორტის გაჭრა და საღამოს გაგრძელება საყვარელ სტუმრებთან ერთად.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ლოკაცია -->
+        <section id="location" class="py-16 sm:py-32 px-4 sm:px-8">
+            <div class="max-w-2xl mx-auto text-center readable-on-photo">
+                <span class="typewrite-line text-xs uppercase tracking-[0.28em] text-[#8A6824] font-bold block mb-2.5" data-typewrite data-speed="35">
+                    სად გაიმართება
+                </span>
+                <h2 class="typewrite-line refined-heading text-3xl sm:text-5xl text-[#171310] font-semibold mb-3" data-typewrite data-speed="36">
+                    ლოკაცია
+                </h2>
+
+                <h3 id="venue-name" class="typewrite-line refined-heading text-xl sm:text-3xl text-[#171310] font-medium mt-3" data-typewrite data-speed="28">
+                    რესტორნის სახელი (აქ ჩაწერეთ)
+                </h3>
+                <p id="venue-address" class="typewrite-line text-sm sm:text-base text-[#26201B] font-medium mt-1.5 mb-6" data-typewrite data-speed="24">
+                    რესტორნის მისამართი, ქალაქი
+                </p>
+
+                <div class="slide-right max-w-md mx-auto rounded-2xl overflow-hidden border hairline-gold-strong shadow-lg">
+                    <iframe
+                        id="venue-map-iframe"
+                        src="https://www.google.com/maps?q=Batumi,Georgia&output=embed"
+                        class="w-full h-52 sm:h-60 border-0"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        title="რესტორნის ლოკაცია Google Maps-ზე">
+                    </iframe>
+                </div>
+
+                <div class="slide-left mt-5 flex flex-wrap items-center justify-center gap-3">
+                    <button id="copy-address-btn" type="button" class="px-5 py-3 rounded-full bg-ivory/95 active:scale-95 border hairline-gold-strong text-xs uppercase tracking-[0.16em] text-[#171310] font-semibold transition-all cursor-pointer">
+                        მისამართის კოპირება
+                    </button>
+                    <a id="open-maps-link" href="https://maps.google.com/?q=Batumi,Georgia" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-full bg-[#24211E] active:scale-95 hover:bg-[#8A6824] text-ivory text-xs uppercase tracking-[0.16em] font-medium transition-all">
+                        Google Maps
+                    </a>
+                </div>
+                <p id="copy-feedback" class="text-xs text-[#8A6824] font-semibold mt-2.5 h-4"></p>
+            </div>
+        </section>
+
+        <!-- 6. ჩვენი მომენტები (გალერეა) -->
+        <section id="gallery" class="py-16 sm:py-32 px-4 sm:px-8">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center max-w-xl mx-auto mb-10 sm:mb-16 readable-on-photo">
+                    <span class="typewrite-line text-xs uppercase tracking-[0.28em] text-[#8A6824] font-bold block mb-2.5" data-typewrite data-speed="35">
+                        მოგონებები
+                    </span>
+                    <h2 class="typewrite-line refined-heading text-3xl sm:text-5xl text-[#171310] font-semibold mb-3" data-typewrite data-speed="36">
+                        ჩვენი მომენტები
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+                    <div class="slide-left editorial-img-wrap rounded-2xl overflow-hidden border hairline-gold-strong bg-ivory/70 aspect-[4/5] sm:aspect-[3/4] shadow-sm">
+                        <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80" alt="ჩვენი მომენტი 1" class="w-full h-full object-cover">
+                    </div>
+                    <div class="slide-right editorial-img-wrap rounded-2xl overflow-hidden border hairline-gold-strong bg-ivory/70 aspect-[4/5] sm:aspect-[3/4] shadow-sm">
+                        <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80" alt="ჩვენი მომენტი 2" class="w-full h-full object-cover">
+                    </div>
+                    <div class="slide-left editorial-img-wrap rounded-2xl overflow-hidden border hairline-gold-strong bg-ivory/70 aspect-[4/5] sm:aspect-[3/4] shadow-sm">
+                        <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=900&q=80" alt="ჩვენი მომენტი 3" class="w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-10 sm:py-12 px-4 text-center readable-on-photo slide-right">
+        <p class="refined-heading text-xl text-[#171310]">ხვიჩა <span class="calligraphic-amp">&amp;</span> ანა</p>
+        <p class="text-xs uppercase tracking-[0.25em] text-[#3B322B] mt-2">24 . 08 . 2027</p>
+    </footer>
+
+    <script>
+        // 1. კონვერტის გახსნა
+        const envelopeOverlay = document.getElementById('envelope-overlay');
+        const openBtn = document.getElementById('open-invitation-btn');
+        const mainHeader = document.getElementById('main-header');
+
+        openBtn.addEventListener('click', () => {
+            envelopeOverlay.classList.add('opened');
+            setTimeout(() => {
+                mainHeader.classList.remove('opacity-0', '-translate-y-4');
+            }, 650);
+        });
+
+        // 2. მობილური მენიუ
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 3. ნავიგაციის გადასვლა
+        const silkTransition = document.getElementById('silk-transition');
+        document.querySelectorAll('a[data-nav]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const targetId = link.getAttribute('href');
+                if (targetId && targetId.startsWith('#')) {
+                    e.preventDefault();
+                    mobileMenu.classList.add('hidden');
+                    silkTransition.classList.add('active');
+                    setTimeout(() => {
+                        const targetEl = document.querySelector(targetId);
+                        if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+                        setTimeout(() => {
+                            silkTransition.classList.remove('active');
+                        }, 250);
+                    }, 220);
+                }
+            });
+        });
+
+        // 4. მარცხნივ და მარჯვნივ ჩამოსრიალება (ორივე მიმართულებით: ქვევითაც და ზევითაც)
+        const slideObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                } else {
+                    entry.target.classList.remove('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.slide-left, .slide-right').forEach(el => slideObserver.observe(el));
+
+        // 5. ტექსტების თითო-თითო ასოთი ჩაწერა (ორივე მიმართულებით სქროლისას)
+        const typewriteTargets = Array.from(document.querySelectorAll('[data-typewrite]')).map(el => {
+            const fullText = el.textContent.replace(/\s+/g, ' ').trim();
+            const chars = Array.from(fullText);
+            const speed = Number(el.dataset.speed) || 26;
+            el.textContent = '';
+            return { el, chars, speed, timerId: null, runId: 0 };
+        });
+
+        function startTypewriter(item) {
+            clearTimeout(item.timerId);
+            item.runId += 1;
+            const currentRun = item.runId;
+            item.el.textContent = '';
+            item.el.classList.add('typing-started');
+
+            let index = 0;
+            function step() {
+                if (item.runId !== currentRun) return;
+                if (index < item.chars.length) {
+                    item.el.textContent += item.chars[index];
+                    index++;
+                    item.timerId = setTimeout(step, item.speed);
+                }
+            }
+            step();
+        }
+
+        function resetTypewriter(item) {
+            clearTimeout(item.timerId);
+            item.runId += 1;
+            item.el.classList.remove('typing-started');
+            item.el.textContent = '';
+        }
+
+        const typeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                const found = typewriteTargets.find(t => t.el === entry.target);
+                if (!found) return;
+                if (entry.isIntersecting) {
+                    startTypewriter(found);
+                } else {
+                    resetTypewriter(found);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        typewriteTargets.forEach(item => typeObserver.observe(item.el));
+
+        // 6. უკუთვლის ტაიმერი
+        const weddingDate = new Date('2027-08-24T16:00:00').getTime();
+        function updateCountdown() {
+            const now = Date.now();
+            const diff = Math.max(0, weddingDate - now);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // 7. მისამართის კოპირება
+        const copyBtn = document.getElementById('copy-address-btn');
+        const copyFeedback = document.getElementById('copy-feedback');
+        copyBtn.addEventListener('click', () => {
+            const addrText = document.getElementById('venue-address').textContent.trim();
+            navigator.clipboard?.writeText(addrText);
+            copyFeedback.textContent = 'მისამართი დაკოპირდა';
+            setTimeout(() => { copyFeedback.textContent = ''; }, 2000);
+        });
+
+        // 8. ფონური მელოდია
+        let audioCtx = null;
+        let isPlaying = false;
+        let melodyInterval = null;
+        const musicToggle = document.getElementById('music-toggle');
+        const iconOn = document.getElementById('music-icon-on');
+        const iconOff = document.getElementById('music-icon-off');
+
+        function playSoftNote(freq, duration = 1.6) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.15);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration + 0.05);
+        }
+
+        function startMusic() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63];
+            let idx = 0;
+            playSoftNote(notes[idx % notes.length], 2.0);
+            idx++;
+            melodyInterval = setInterval(() => {
+                playSoftNote(notes[idx % notes.length], 2.0);
+                idx++;
+            }, 1300);
+
+            isPlaying = true;
+            iconOn.classList.remove('hidden');
+            iconOff.classList.add('hidden');
+        }
+
+        function stopMusic() {
+            clearInterval(melodyInterval);
+            isPlaying = false;
+            iconOn.classList.add('hidden');
+            iconOff.classList.remove('hidden');
+        }
+
+        musicToggle.addEventListener('click', () => {
+            if (isPlaying) stopMusic();
+            else startMusic();
+        });
+
+        // 9. ნაზი მოფარფატე ყვავილის ფურცლები (ფონზე)
+        const canvas = document.getElementById('petals-canvas');
+        const ctx = canvas.getContext('2d');
+        let petals = [];
+        const petalColors = [
+            'rgba(255, 252, 247, 0.72)',
+            'rgba(247, 236, 224, 0.68)',
+            'rgba(235, 214, 185, 0.55)',
+            'rgba(250, 240, 232, 0.7)'
+        ];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Petal {
+            constructor(initial = false) {
+                this.reset(initial);
+            }
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : -20;
+                this.size = 5 + Math.random() * 7;
+                this.speedY = 0.4 + Math.random() * 0.7;
+                this.speedX = -0.25 + Math.random() * 0.5;
+                this.swayAmp = 0.35 + Math.random() * 0.7;
+                this.swayFreq = 0.008 + Math.random() * 0.012;
+                this.angle = Math.random() * Math.PI * 2;
+                this.spin = (Math.random() - 0.5) * 0.025;
+                this.phase = Math.random() * Math.PI * 2;
+                this.color = petalColors[Math.floor(Math.random() * petalColors.length)];
+            }
+            update() {
+                this.phase += this.swayFreq;
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.phase) * this.swayAmp;
+                this.angle += this.spin;
+
+                if (this.y > canvas.height + 25 || this.x < -30 || this.x > canvas.width + 30) {
+                    this.reset(false);
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size);
+                ctx.bezierCurveTo(this.size * 0.9, -this.size * 0.5, this.size * 0.8, this.size * 0.7, 0, this.size);
+                ctx.bezierCurveTo(-this.size * 0.8, this.size * 0.7, -this.size * 0.9, -this.size * 0.5, 0, -this.size);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        const petalCount = window.innerWidth < 640 ? 18 : 36;
+        for (let i = 0; i < petalCount; i++) {
+            petals.push(new Petal(true));
+        }
+
+        function animatePetals() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of petals) {
+                p.update();
+                p.draw();
+            }
+            requestAnimationFrame(animatePetals);
+        }
+        animatePetals();
+    </script>
+</body>
+</html>
